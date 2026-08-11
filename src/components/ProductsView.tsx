@@ -44,12 +44,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [newCatName, setNewCatName] = useState('');
 
-  const filteredProducts = products.filter((p) => {
-    const matchCategory =
-      selectedCategory === 'Tümü' || p.category === selectedCategory;
-    const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCategory && matchSearch;
-  });
+  // Filter products by category and search - Optimize with useMemo to prevent redundant filtering when managing modals, modal form fields, or active states
+  const filteredProducts = React.useMemo(() => {
+    return products.filter((p) => {
+      const matchCategory =
+        selectedCategory === 'Tümü' || p.category === selectedCategory;
+      const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchCategory && matchSearch;
+    });
+  }, [products, selectedCategory, searchQuery]);
 
   const handleOpenNew = () => {
     setEditId(null);

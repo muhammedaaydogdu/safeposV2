@@ -68,16 +68,18 @@ export const POSView: React.FC<POSViewProps> = ({
   const [newCustName, setNewCustName] = useState('');
   const [newCustAddress, setNewCustAddress] = useState('');
 
-  // Filter products by category and search
-  const filteredProducts = products.filter((p) => {
-    if (!p.active) return false;
-    const matchCategory =
-      selectedCategory === 'Tümü' || p.category === selectedCategory;
-    const matchSearch = p.name
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    return matchCategory && matchSearch;
-  });
+  // Filter products by category and search - Optimize with useMemo to prevent redundant filtering when cart, notes, or discount states change
+  const filteredProducts = React.useMemo(() => {
+    return products.filter((p) => {
+      if (!p.active) return false;
+      const matchCategory =
+        selectedCategory === 'Tümü' || p.category === selectedCategory;
+      const matchSearch = p.name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+      return matchCategory && matchSearch;
+    });
+  }, [products, selectedCategory, searchQuery]);
 
   // Cart operations
   const addToCart = (product: Product) => {
