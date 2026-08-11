@@ -40,72 +40,114 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [bulkVatRate, setBulkVatRate] = useState<string>(''); // custom or selected KDV %
   const [showBulkSuccess, setShowBulkSuccess] = useState(false);
 
-  // Filter orders by date range
-  const now = new Date();
-  const filteredOrders = orders.filter((o) => {
-    if (o.status === 'İPTAL') return false;
-    const orderDate = new Date(o.created_at);
-    if (dateRange === 'today') {
-      return orderDate.toDateString() === now.toDateString();
-    }
-    if (dateRange === 'week') {
-      const oneWeekAgo = new Date(now.getTime() - 7 * 86400000);
-      return orderDate >= oneWeekAgo;
-    }
-    if (dateRange === 'month') {
-      return (
-        orderDate.getMonth() === now.getMonth() &&
-        orderDate.getFullYear() === now.getFullYear()
-      );
-    }
-    return true;
-  });
-
-  // Comprehensive Tax & Accounting Calculations
-  const grossSales = filteredOrders.reduce((acc, o) => acc + o.subtotal, 0);
-  const totalDiscounts = filteredOrders.reduce((acc, o) => acc + o.discount, 0);
-  const totalNetRevenue = filteredOrders.reduce((acc, o) => acc + o.total, 0);
-
-  // Calculate detailed KDV breakdown (%1, %10, %20, and custom)
-  let vat1Base = 0, vat1Amount = 0;
-  let vat10Base = 0, vat10Amount = 0;
-  let vat20Base = 0, vat20Amount = 0;
-  let customVatBase = 0, customVatAmount = 0;
-
-  filteredOrders.forEach((order) => {
-    order.items.forEach((item) => {
-      const itemTotal = item.total;
-      const rate = item.vat_rate || 10;
-      const vatPart = (itemTotal * rate) / (100 + rate);
-      const basePart = itemTotal - vatPart;
-
-      if (rate === 1) {
-        vat1Base += basePart;
-        vat1Amount += vatPart;
-      } else if (rate === 10) {
-        vat10Base += basePart;
-        vat10Amount += vatPart;
-      } else if (rate === 20) {
-        vat20Base += basePart;
-        vat20Amount += vatPart;
-      } else {
-        customVatBase += basePart;
-        customVatAmount += vatPart;
+  // Filter orders by date range - Optimize with useMemo to prevent complex nested iterations on every form field keystroke
+  const filteredOrders = React.useMemo(() => {
+    const now = new Date();
+    return orders.filter((o) => {
+      if (o.status === 'İPTAL') return false;
+      const orderDate = new Date(o.created_at);
+      if (dateRange === 'today') {
+        return orderDate.toDateString() === now.toDateString();
       }
+      if (dateRange === 'week') {
+        const oneWeekAgo = new Date(now.getTime() - 7 * 86400000);
+        return orderDate >= oneWeekAgo;
+      }
+      if (dateRange === 'month') {
+        return (
+          orderDate.getMonth() === now.getMonth() &&
+          orderDate.getFullYear() === now.getFullYear()
+        );
+      }
+      return true;
     });
-  });
+  }, [orders, dateRange]);
 
-  const totalCalculatedVat = vat1Amount + vat10Amount + vat20Amount + customVatAmount;
-  // Estimated deductible VAT (gider KDV tahmini %40 of sales)
-  const estimatedDeductibleVat = totalCalculatedVat * 0.4;
-  const netPayableVat = Math.max(0, totalCalculatedVat - estimatedDeductibleVat);
+  // Comprehensive Tax & Accounting Calculations - Optimize with useMemo to avoid recomputing when bulk update wizard values change
+  const accountingStats = React.useMemo(() => {
+    const grossSales = filteredOrders.reduce((acc, o) => acc + o.subtotal, 0);
+    const totalDiscounts = filteredOrders.reduce((acc, o) => acc + o.discount, 0);
+    const totalNetRevenue = filteredOrders.reduce((acc, o) => acc + o.total, 0);
 
-  // Withholding tax (Muhtasar) estimate
-  const estimatedMuhtasar = totalNetRevenue * 0.03; // ~%3 muhtasar/stopaj tahmini
-  const stampTax = 308.5; // Sabit damga vergisi beyanname tutarı
+    // Calculate detailed KDV breakdown (%1, %10, %20, and custom)
+    let vat1Base = 0, vat1Amount = 0;
+    let vat10Base = 0, vat10Amount = 0;
+    let vat20Base = 0, vat20Amount = 0;
+    let customVatBase = 0, customVatAmount = 0;
 
-  // Net Estimated Profit
-  const netProfitEst = totalNetRevenue - totalCalculatedVat - totalDiscounts - estimatedMuhtasar;
+    filteredOrders.forEach((order) => {
+      order.items.forEach((item) => {
+        const itemTotal = item.total;
+        const rate = item.vat_rate || 10;
+        const vatPart = (itemTotal * rate) / (100 + rate);
+        const basePart = itemTotal - vatPart;
+
+        if (rate === 1) {
+          vat1Base += basePart;
+          vat1Amount += vatPart;
+        } else if (rate === 10) {
+          vat10Base += basePart;
+          vat10Amount += vatPart;
+        } else if (rate === 20) {
+          vat20Base += basePart;
+          vat20Amount += vatPart;
+        } else {
+          customVatBase += basePart;
+          customVatAmount += vatPart;
+        }
+      });
+    });
+
+    const totalCalculatedVat = vat1Amount + vat10Amount + vat20Amount + customVatAmount;
+    // Estimated deductible VAT (gider KDV tahmini %40 of sales)
+    const estimatedDeductibleVat = totalCalculatedVat * 0.4;
+    const netPayableVat = Math.max(0, totalCalculatedVat - estimatedDeductibleVat);
+
+    // Withholding tax (Muhtasar) estimate
+    const estimatedMuhtasar = totalNetRevenue * 0.03; // ~%3 muhtasar/stopaj tahmini
+    const stampTax = 308.5; // Sabit damga vergisi beyanname tutarı
+
+    // Net Estimated Profit
+    const netProfitEst = totalNetRevenue - totalCalculatedVat - totalDiscounts - estimatedMuhtasar;
+
+    return {
+      grossSales,
+      totalDiscounts,
+      totalNetRevenue,
+      vat1Base,
+      vat1Amount,
+      vat10Base,
+      vat10Amount,
+      vat20Base,
+      vat20Amount,
+      customVatBase,
+      customVatAmount,
+      totalCalculatedVat,
+      netPayableVat,
+      estimatedMuhtasar,
+      stampTax,
+      netProfitEst,
+    };
+  }, [filteredOrders]);
+
+  const {
+    grossSales,
+    totalDiscounts,
+    totalNetRevenue,
+    vat1Base,
+    vat1Amount,
+    vat10Base,
+    vat10Amount,
+    vat20Base,
+    vat20Amount,
+    customVatBase,
+    customVatAmount,
+    totalCalculatedVat,
+    netPayableVat,
+    estimatedMuhtasar,
+    stampTax,
+    netProfitEst,
+  } = accountingStats;
 
   // Handle Bulk Update Submit
   const handleApplyBulkUpdate = async (e: React.FormEvent) => {
