@@ -32,6 +32,15 @@ const PORT = 3000;
 app.use(cors());
 app.use(express.json());
 
+// Security Headers Middleware (Defense in Depth)
+app.use((req, res, next) => {
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
 // In-memory data store with state initialization
 let businessSettings: BusinessSettings = { ...initialBusinessSettings };
 let printerSettings: PrinterSettings = { ...initialPrinterSettings };

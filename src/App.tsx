@@ -519,7 +519,7 @@ export default function App() {
         onClose={() => setShowProfileModal(false)}
         currentUser={currentUser}
         onUpdatePassword={(newPass) => {
-          console.log('Şifre güncellendi:', newPass);
+          console.log('Şifre başarıyla güncellendi.');
         }}
       />
 
