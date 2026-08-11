@@ -200,6 +200,63 @@ export const POSView: React.FC<POSViewProps> = ({
     setDiscountValue(0);
   };
 
+  // Keyboard Shortcuts Hook
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // 1. F4: Focus Search Input
+      if (e.key === 'F4') {
+        e.preventDefault();
+        const searchInput = document.querySelector('input[placeholder*="Ürün adı ile ara"]') as HTMLInputElement;
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+
+      // 2. F2: Complete Order (Checkout)
+      if (e.key === 'F2') {
+        e.preventDefault();
+        if (cart.length > 0) {
+          handleCheckout();
+        }
+      }
+
+      // 3. F9: Open Quick Customer Modal
+      if (e.key === 'F9') {
+        e.preventDefault();
+        setShowQuickCustomerModal(true);
+      }
+
+      // 4. Escape: Close Quick Customer Modal or clear search query
+      if (e.key === 'Escape') {
+        if (showQuickCustomerModal) {
+          setShowQuickCustomerModal(false);
+        } else if (searchQuery) {
+          setSearchQuery('');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [
+    cart,
+    searchQuery,
+    showQuickCustomerModal,
+    selectedCustomer,
+    selectedAddress,
+    paymentId,
+    orderNote,
+    discountType,
+    discountValue,
+    subtotal,
+    vatTotal,
+    calculatedDiscount,
+    grandTotal,
+  ]);
+
   return (
     <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden bg-slate-950 text-slate-100">
       
@@ -215,8 +272,11 @@ export const POSView: React.FC<POSViewProps> = ({
               placeholder="Ürün adı ile ara (örn: Adana, Pide, Kola)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900 text-slate-100 placeholder-slate-500 text-xs pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 transition"
+              className="w-full bg-slate-900 text-slate-100 placeholder-slate-500 text-xs pl-10 pr-12 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 transition"
             />
+            <kbd className="absolute right-3 top-2.5 text-[9px] font-mono bg-slate-850 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800 select-none">
+              F4
+            </kbd>
           </div>
 
           <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
@@ -255,7 +315,16 @@ export const POSView: React.FC<POSViewProps> = ({
               <div
                 key={product.id}
                 onClick={() => addToCart(product)}
-                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    addToCart(product);
+                  }
+                }}
+                aria-label={`${product.name}, ${product.price.toFixed(2)} TL, ${product.category}. Sepete eklemek için Enter veya Boşluk tuşuna basın.`}
+                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                   inCart ? 'border-emerald-500/80 ring-2 ring-emerald-500/30 bg-slate-900/90' : 'border-slate-800 hover:border-slate-700'
                 }`}
               >
@@ -328,10 +397,11 @@ export const POSView: React.FC<POSViewProps> = ({
               <span>Müşteri Seçimi</span>
               <button
                 onClick={() => setShowQuickCustomerModal(true)}
-                className="text-emerald-400 hover:underline flex items-center space-x-1 text-[11px] font-semibold"
+                aria-label="Hızlı Müşteri Ekle (Klavye Kısayolu: F9)"
+                className="text-emerald-400 hover:underline flex items-center space-x-1 text-[11px] font-semibold focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none rounded"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Yeni Ekle</span>
+                <span>Yeni Ekle (F9)</span>
               </button>
             </div>
 
@@ -410,14 +480,16 @@ export const POSView: React.FC<POSViewProps> = ({
                 <div className="flex items-center space-x-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
                   <button
                     onClick={() => updateQuantity(item.product_id, -1)}
-                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını azalt`}
+                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="w-5 text-center text-xs font-bold text-white">{item.quantity}</span>
+                  <span className="w-5 text-center text-xs font-bold text-white" aria-live="polite">{item.quantity}</span>
                   <button
                     onClick={() => updateQuantity(item.product_id, 1)}
-                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını artır`}
+                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -507,14 +579,15 @@ export const POSView: React.FC<POSViewProps> = ({
           <button
             onClick={handleCheckout}
             disabled={cart.length === 0}
-            className={`w-full py-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center space-x-2 transition ${
+            aria-label="Siparişi Tamamla ve Fiş Bastır (Klavye Kısayolu: F2)"
+            className={`w-full py-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center space-x-2 transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none ${
               cart.length > 0
-                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30'
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30 cursor-pointer'
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed'
             }`}
           >
             <Printer className="w-4 h-4" />
-            <span>Siparişi Tamamla & Fiş Bastır</span>
+            <span>Siparişi Tamamla & Fiş Bastır (F2)</span>
           </button>
         </div>
 
