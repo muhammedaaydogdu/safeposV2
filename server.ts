@@ -192,22 +192,46 @@ app.get('/api/customers', (req: Request, res: Response) => {
 
 app.post('/api/customers', (req: Request, res: Response) => {
   const phone = req.body.phone?.trim();
+
+  // 1. Validate phone: required, string, standard phone format, length between 7 and 20 chars
+  if (!phone || typeof phone !== 'string' || phone.length < 7 || phone.length > 20 || !/^[0-9+\s()-]+$/.test(phone)) {
+    return res.status(400).json({ error: 'Geçersiz telefon numarası formatı.' });
+  }
+
+  // 2. Validate full_name: optional, string, max 100 chars
+  const full_name = req.body.full_name;
+  if (full_name && (typeof full_name !== 'string' || full_name.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz isim formatı veya çok uzun.' });
+  }
+
+  // 3. Validate address: optional, string, max 500 chars
+  const address = req.body.address;
+  if (address && (typeof address !== 'string' || address.length > 500)) {
+    return res.status(400).json({ error: 'Geçersiz adres formatı veya çok uzun.' });
+  }
+
+  // 4. Validate notes: optional, string, max 500 chars
+  const notes = req.body.notes;
+  if (notes && (typeof notes !== 'string' || notes.length > 500)) {
+    return res.status(400).json({ error: 'Geçersiz not formatı veya çok uzun.' });
+  }
+
   let existing = customers.find((c) => c.phone === phone);
 
   if (existing) {
-    existing.full_name = req.body.full_name || existing.full_name;
-    existing.address = req.body.address || existing.address;
-    existing.notes = req.body.notes || existing.notes;
+    existing.full_name = full_name || existing.full_name;
+    existing.address = address || existing.address;
+    existing.notes = notes || existing.notes;
     existing.updated_at = new Date().toISOString();
     return res.json(existing);
   }
 
   const newCust: Customer = {
     id: Date.now(),
-    phone: phone || '05000000000',
-    full_name: req.body.full_name || 'Misafir Müşteri',
-    address: req.body.address || '',
-    notes: req.body.notes || '',
+    phone,
+    full_name: full_name || 'Misafir Müşteri',
+    address: address || '',
+    notes: notes || '',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     addresses: [
@@ -215,7 +239,7 @@ app.post('/api/customers', (req: Request, res: Response) => {
         id: Date.now() + 1,
         customer_id: Date.now(),
         label: 'Varsayılan Adres',
-        address: req.body.address || '',
+        address: address || '',
         is_default: true,
         created_at: new Date().toISOString(),
       },
@@ -350,12 +374,40 @@ app.get('/api/users', (req: Request, res: Response) => {
 });
 
 app.post('/api/users', (req: Request, res: Response) => {
+  const { username, full_name, email, role_id } = req.body;
+
+  // 1. Validate username: required, string, alphanumeric/underscore/dash only, max 50 chars
+  if (!username || typeof username !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(username) || username.length > 50) {
+    return res.status(400).json({ error: 'Geçersiz kullanıcı adı formatı. Sadece harf, rakam, alt çizgi ve tire kullanılabilir (en fazla 50 karakter).' });
+  }
+
+  // 2. Validate full_name: required, string, max 100 chars
+  if (!full_name || typeof full_name !== 'string' || full_name.trim().length === 0 || full_name.length > 100) {
+    return res.status(400).json({ error: 'Geçersiz isim formatı veya çok uzun (en fazla 100 karakter).' });
+  }
+
+  // 3. Validate email: optional, valid email format regex, max 100 chars
+  if (email && (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz e-posta adresi formatı.' });
+  }
+
+  // 4. Validate role_id: optional, must be one of 'admin', 'kasiyer', 'mutfak', 'garson'
+  const validRoles = ['admin', 'kasiyer', 'mutfak', 'garson'];
+  if (role_id && !validRoles.includes(role_id)) {
+    return res.status(400).json({ error: 'Geçersiz rol seçimi.' });
+  }
+
+  // 5. Prevent duplicates: check if the username already exists
+  if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(400).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+  }
+
   const newUser: User = {
     id: Date.now(),
-    username: req.body.username,
-    full_name: req.body.full_name,
-    email: req.body.email || `${req.body.username}@safepos.com`,
-    role_id: req.body.role_id || 'kasiyer',
+    username,
+    full_name,
+    email: email || `${username}@safepos.com`,
+    role_id: role_id || 'kasiyer',
     active: req.body.active !== undefined ? req.body.active : true,
     created_at: new Date().toISOString(),
   };
