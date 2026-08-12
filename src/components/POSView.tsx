@@ -169,6 +169,13 @@ export const POSView: React.FC<POSViewProps> = ({
     setNewCustAddress('');
   };
 
+  const handleProductKeyDown = (e: React.KeyboardEvent, product: Product) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      addToCart(product);
+    }
+  };
+
   // Handle Complete Order
   const handleCheckout = () => {
     if (cart.length === 0) {
@@ -257,7 +264,11 @@ export const POSView: React.FC<POSViewProps> = ({
               <div
                 key={product.id}
                 onClick={() => addToCart(product)}
-                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
+                onKeyDown={(e) => handleProductKeyDown(e, product)}
+                tabIndex={0}
+                role="button"
+                aria-label={`${product.name}, Kategori: ${product.category}, Fiyat: ${product.price.toFixed(2)} TL, KDV oranı yüzde ${product.vat_rate}${inCart ? `, Sepette ${inCart.quantity} adet var` : ''}. Seçmek için Enter veya Boşluk tuşuna basın.`}
+                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ${
                   inCart ? 'border-emerald-500/80 ring-2 ring-emerald-500/30 bg-slate-900/90' : 'border-slate-800 hover:border-slate-700'
                 }`}
               >
