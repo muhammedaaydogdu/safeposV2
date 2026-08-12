@@ -37,14 +37,17 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   const [formAddress, setFormAddress] = useState('');
   const [formNotes, setFormNotes] = useState('');
 
-  const filteredCustomers = customers.filter((c) => {
+  // Filter customers - Optimize with useMemo to prevent complex iterations and string operations on every keystroke/state change
+  const filteredCustomers = React.useMemo(() => {
     const q = searchQuery.toLowerCase();
-    return (
-      c.full_name.toLowerCase().includes(q) ||
-      c.phone.includes(q) ||
-      c.address.toLowerCase().includes(q)
-    );
-  });
+    return customers.filter((c) => {
+      return (
+        c.full_name.toLowerCase().includes(q) ||
+        c.phone.includes(q) ||
+        c.address.toLowerCase().includes(q)
+      );
+    });
+  }, [customers, searchQuery]);
 
   const handleOpenNew = () => {
     setEditId(null);
