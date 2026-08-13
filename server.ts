@@ -290,6 +290,17 @@ app.all('/musteri-kaydet', (req: Request, res: Response) => {
   const full_name = (body.ad_soyad || req.query.ad_soyad || 'Arayan Müşteri').toString().trim();
   const call_type = (body.kayit_tipi || req.query.kayit_tipi || 'ARAMA').toString().trim();
 
+  // Security Validation to prevent DoS via large payloads & validate phone format
+  if (!phone || typeof phone !== 'string' || !/^[+0-9\s()-]{5,20}$/.test(phone)) {
+    return res.status(400).json({ error: 'Geçersiz telefon numarası formatı (5-20 karakter, sadece rakam/boşluk/sembol).' });
+  }
+  if (full_name.length > 100) {
+    return res.status(400).json({ error: 'Geçersiz ad soyad uzunluğu (maksimum 100 karakter).' });
+  }
+  if (call_type.length > 20) {
+    return res.status(400).json({ error: 'Geçersiz arama tipi uzunluğu (maksimum 20 karakter).' });
+  }
+
   // Find or create customer
   let customer = customers.find((c) => c.phone === phone);
   if (!customer) {
@@ -414,6 +425,18 @@ app.get('/api/feedback', (req: Request, res: Response) => {
 
 app.post('/api/feedback', (req: Request, res: Response) => {
   const { user_name, subject, category, message } = req.body;
+
+  // Security Input Validation & Sanitization to protect against DoS and junk submissions
+  if (!subject || typeof subject !== 'string' || subject.trim().length === 0 || subject.length > 150) {
+    return res.status(400).json({ error: 'Geçersiz veya çok uzun konu başlığı (maksimum 150 karakter).' });
+  }
+  if (!message || typeof message !== 'string' || message.trim().length === 0 || message.length > 5000) {
+    return res.status(400).json({ error: 'Geçersiz veya çok uzun mesaj içeriği (maksimum 5000 karakter).' });
+  }
+  if (user_name && (typeof user_name !== 'string' || user_name.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz kullanıcı adı uzunluğu (maksimum 100 karakter).' });
+  }
+
   const target_email = businessSettings.email || 'muhammed.aaydogdu@gmail.com';
 
   const newFeedback: Feedback = {
