@@ -252,12 +252,17 @@ export const POSView: React.FC<POSViewProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
           {filteredProducts.map((product) => {
             const inCart = cart.find((item) => item.product_id === product.id);
+            const labelText = `${product.name}, ${product.price.toFixed(2)} TL, %${product.vat_rate} KDV. ${
+              inCart ? `Sepette ${inCart.quantity} adet var.` : 'Sepete eklemek için tıklayın.'
+            }`;
 
             return (
-              <div
+              <button
                 key={product.id}
+                type="button"
                 onClick={() => addToCart(product)}
-                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
+                aria-label={labelText}
+                className={`group text-left w-full bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
                   inCart ? 'border-emerald-500/80 ring-2 ring-emerald-500/30 bg-slate-900/90' : 'border-slate-800 hover:border-slate-700'
                 }`}
               >
@@ -267,11 +272,11 @@ export const POSView: React.FC<POSViewProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
+                <div className="space-y-2 w-full">
                   {product.image_url ? (
                     <img
                       src={product.image_url}
-                      alt={product.name}
+                      alt=""
                       className="w-full h-24 rounded-xl object-cover bg-slate-800 group-hover:scale-105 transition duration-200"
                     />
                   ) : (
@@ -286,7 +291,7 @@ export const POSView: React.FC<POSViewProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between pt-2 border-t border-slate-800">
+                <div className="mt-3 flex items-center justify-between pt-2 border-t border-slate-800 w-full">
                   <div>
                     <span className="text-xs font-extrabold text-emerald-400">{product.price.toFixed(2)} ₺</span>
                     <span className="text-[10px] text-slate-500 ml-1">%{product.vat_rate} KDV</span>
@@ -296,7 +301,7 @@ export const POSView: React.FC<POSViewProps> = ({
                     <Plus className="w-4 h-4" />
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -412,14 +417,18 @@ export const POSView: React.FC<POSViewProps> = ({
                 <div className="flex items-center space-x-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
                   <button
                     onClick={() => updateQuantity(item.product_id, -1)}
-                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını azalt`}
+                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-rose-500 focus:outline-none"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="w-5 text-center text-xs font-bold text-white">{item.quantity}</span>
+                  <span className="w-5 text-center text-xs font-bold text-white" aria-live="polite" aria-label={`Miktar: ${item.quantity}`}>
+                    {item.quantity}
+                  </span>
                   <button
                     onClick={() => updateQuantity(item.product_id, 1)}
-                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını artır`}
+                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -449,7 +458,8 @@ export const POSView: React.FC<POSViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDiscountType(discountType === 'fixed' ? 'percent' : 'fixed')}
-                  className="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs font-bold text-emerald-400 border border-slate-700"
+                  aria-label={`İndirim türünü değiştir. Şu anki: ${discountType === 'fixed' ? 'Sabit Tutar (TL)' : 'Yüzde (%)'}`}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs font-bold text-emerald-400 border border-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none"
                 >
                   {discountType === 'fixed' ? '₺' : '%'}
                 </button>
@@ -459,7 +469,8 @@ export const POSView: React.FC<POSViewProps> = ({
                   value={discountValue || ''}
                   onChange={(e) => setDiscountValue(Number(e.target.value))}
                   placeholder="0"
-                  className="w-full bg-slate-900 text-white text-xs px-2 py-1.5 rounded border border-slate-800 text-right"
+                  aria-label="İndirim değeri"
+                  className="w-full bg-slate-900 text-white text-xs px-2 py-1.5 rounded border border-slate-800 text-right focus-visible:ring-2 focus-visible:ring-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
