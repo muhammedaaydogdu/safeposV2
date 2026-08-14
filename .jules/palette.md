@@ -1,0 +1,3 @@
+## 2026-08-14 - POS Accessibility and Form Label Association
+**Learning:** Adding screen reader support (`role="button"`, `tabIndex={0}`, descriptive `aria-label`, and `onKeyDown`) to product lists makes POS terminals keyboard-navigable and accessible without disrupting the mouse-driven visual layout when utilizing tailwind's `focus-visible:` utilities. Furthermore, connecting `<label>` and `<input>` using matching `id`/`htmlFor` attributes is crucial to ensure that clicking labels correctly focuses elements in modals.
+**Action:** Always provide keydown event handlers (for Enter/Space) alongside click handlers on interactive containers, and ensure screen readers have descriptive `aria-label` texts on dynamically populated items in grids.

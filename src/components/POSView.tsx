@@ -253,11 +253,22 @@ export const POSView: React.FC<POSViewProps> = ({
           {filteredProducts.map((product) => {
             const inCart = cart.find((item) => item.product_id === product.id);
 
+            const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                addToCart(product);
+              }
+            };
+
             return (
               <div
                 key={product.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${product.name}, Kategori: ${product.category}, Fiyat: ${product.price.toFixed(2)} ₺. Sepete eklemek için tıklayın.`}
                 onClick={() => addToCart(product)}
-                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
+                onKeyDown={handleKeyDown}
+                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
                   inCart ? 'border-emerald-500/80 ring-2 ring-emerald-500/30 bg-slate-900/90' : 'border-slate-800 hover:border-slate-700'
                 }`}
               >
@@ -412,14 +423,16 @@ export const POSView: React.FC<POSViewProps> = ({
                 <div className="flex items-center space-x-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
                   <button
                     onClick={() => updateQuantity(item.product_id, -1)}
-                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını azalt`}
+                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="w-5 text-center text-xs font-bold text-white">{item.quantity}</span>
+                  <span className="w-5 text-center text-xs font-bold text-white" aria-live="polite" aria-label={`Miktar ${item.quantity}`}>{item.quantity}</span>
                   <button
                     onClick={() => updateQuantity(item.product_id, 1)}
-                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını artır`}
+                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -533,8 +546,9 @@ export const POSView: React.FC<POSViewProps> = ({
 
             <form onSubmit={handleSaveQuickCustomer} className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-400 block mb-1">Telefon Numarası</label>
+                <label htmlFor="new-cust-phone" className="text-slate-400 block mb-1">Telefon Numarası</label>
                 <input
+                  id="new-cust-phone"
                   type="text"
                   required
                   placeholder="05321234567"
@@ -545,8 +559,9 @@ export const POSView: React.FC<POSViewProps> = ({
               </div>
 
               <div>
-                <label className="text-slate-400 block mb-1">Müşteri Adı Soyadı</label>
+                <label htmlFor="new-cust-name" className="text-slate-400 block mb-1">Müşteri Adı Soyadı</label>
                 <input
+                  id="new-cust-name"
                   type="text"
                   required
                   placeholder="Ahmet Öztürk"
@@ -557,8 +572,9 @@ export const POSView: React.FC<POSViewProps> = ({
               </div>
 
               <div>
-                <label className="text-slate-400 block mb-1">Teslimat Adresi</label>
+                <label htmlFor="new-cust-address" className="text-slate-400 block mb-1">Teslimat Adresi</label>
                 <textarea
+                  id="new-cust-address"
                   rows={2}
                   placeholder="Adres detayları..."
                   value={newCustAddress}
