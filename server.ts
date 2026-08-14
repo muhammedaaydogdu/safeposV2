@@ -350,12 +350,29 @@ app.get('/api/users', (req: Request, res: Response) => {
 });
 
 app.post('/api/users', (req: Request, res: Response) => {
+  const { username, full_name, email, role_id } = req.body;
+  if (!username || typeof username !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(username) || username.length > 50) {
+    return res.status(400).json({ error: 'Geçersiz kullanıcı adı formatı (maks 50 karakter).' });
+  }
+  if (!full_name || typeof full_name !== 'string' || full_name.trim().length === 0 || full_name.length > 100) {
+    return res.status(400).json({ error: 'Geçersiz isim formatı veya çok uzun.' });
+  }
+  if (email && (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz e-posta adresi formatı.' });
+  }
+  if (role_id && !roles.some((r) => r.id === role_id)) {
+    return res.status(400).json({ error: 'Geçersiz rol.' });
+  }
+  if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(400).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+  }
+
   const newUser: User = {
     id: Date.now(),
-    username: req.body.username,
-    full_name: req.body.full_name,
-    email: req.body.email || `${req.body.username}@safepos.com`,
-    role_id: req.body.role_id || 'kasiyer',
+    username,
+    full_name,
+    email: email || `${username}@safepos.com`,
+    role_id: role_id || 'kasiyer',
     active: req.body.active !== undefined ? req.body.active : true,
     created_at: new Date().toISOString(),
   };
@@ -366,12 +383,31 @@ app.post('/api/users', (req: Request, res: Response) => {
 app.put('/api/users/:id', (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const index = users.findIndex((u) => u.id === id);
-  if (index !== -1) {
-    users[index] = { ...users[index], ...req.body };
-    res.json(users[index]);
-  } else {
-    res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+  if (index === -1) {
+    return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
   }
+
+  const { username, full_name, email, role_id } = req.body;
+  if (username !== undefined) {
+    if (typeof username !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(username) || username.length > 50) {
+      return res.status(400).json({ error: 'Geçersiz kullanıcı adı formatı.' });
+    }
+    if (users.some((u) => u.id !== id && u.username.toLowerCase() === username.toLowerCase())) {
+      return res.status(400).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+    }
+  }
+  if (full_name !== undefined && (typeof full_name !== 'string' || full_name.trim().length === 0 || full_name.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz isim formatı veya çok uzun.' });
+  }
+  if (email !== undefined && email !== '' && (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 100)) {
+    return res.status(400).json({ error: 'Geçersiz e-posta formatı.' });
+  }
+  if (role_id !== undefined && !roles.some((r) => r.id === role_id)) {
+    return res.status(400).json({ error: 'Geçersiz rol.' });
+  }
+
+  users[index] = { ...users[index], ...req.body };
+  res.json(users[index]);
 });
 
 app.delete('/api/users/:id', (req: Request, res: Response) => {

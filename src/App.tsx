@@ -311,21 +311,29 @@ export default function App() {
     let saved: User;
 
     if (isEdit) {
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userData.id ? ({ ...u, ...userData } as User) : u))
-      );
-      saved = users.find((u) => u.id === userData.id) as User;
-      await fetch(`/api/users/${userData.id}`, {
+      const res = await fetch(`/api/users/${userData.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData),
       });
+      if (!res.ok) {
+        const errData = await res.json();
+        alert(`Hata: ${errData.error || 'Güncellenemedi'}`);
+        throw new Error(errData.error);
+      }
+      saved = await res.json();
+      setUsers((prev) => prev.map((u) => (u.id === userData.id ? saved : u)));
     } else {
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData),
       });
+      if (!res.ok) {
+        const errData = await res.json();
+        alert(`Hata: ${errData.error || 'Oluşturulamadı'}`);
+        throw new Error(errData.error);
+      }
       saved = await res.json();
       setUsers((prev) => [...prev, saved]);
     }
