@@ -56,7 +56,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <MessageSquare className="w-4 h-4 text-blue-400" />
             <span>Geri Bildirim Gönder</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <button onClick={onClose} aria-label="Kapat" className="text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none rounded-lg p-1">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -72,8 +72,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="text-slate-400 block mb-1">Hedef E-Posta</label>
+              <label htmlFor="feedback-email" className="text-slate-400 block mb-1">Hedef E-Posta</label>
               <input
+                id="feedback-email"
                 type="text"
                 disabled
                 value={businessSettings.email || 'muhammed.aaydogdu@gmail.com'}
@@ -82,11 +83,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
 
             <div>
-              <label className="text-slate-400 block mb-1">Kategori</label>
+              <label htmlFor="feedback-category" className="text-slate-400 block mb-1">Kategori</label>
               <select
+                id="feedback-category"
                 value={category}
                 onChange={(e: any) => setCategory(e.target.value)}
-                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800"
+                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
               >
                 <option value="Hata Bildirimi">Hata Bildirimi</option>
                 <option value="Öneri">Öneri</option>
@@ -96,26 +98,28 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
 
             <div>
-              <label className="text-slate-400 block mb-1">Konu Başlığı</label>
+              <label htmlFor="feedback-subject" className="text-slate-400 block mb-1">Konu Başlığı</label>
               <input
+                id="feedback-subject"
                 type="text"
                 required
                 placeholder="Konu başlığı..."
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800"
+                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
               />
             </div>
 
             <div>
-              <label className="text-slate-400 block mb-1">Mesajınız</label>
+              <label htmlFor="feedback-message" className="text-slate-400 block mb-1">Mesajınız</label>
               <textarea
+                id="feedback-message"
                 rows={3}
                 required
                 placeholder="Görüş, istek veya hata ayrıntısı..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800"
+                className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
               />
             </div>
 
