@@ -106,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 hidden md:flex">
-      <div className="p-4 space-y-1">
+      <nav aria-label="Ana Menü" className="p-4 space-y-1">
         <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
           Ana Menü
         </p>
@@ -120,19 +120,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-150 ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 isActive
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 font-semibold'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
               }`}
             >
               <div className="flex items-center space-x-3">
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <Icon aria-hidden="true" className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                 <span>{item.label}</span>
               </div>
 
               {item.badge !== null && (
                 <span
+                  aria-label={`${item.badge} adet bildirim`}
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     item.badgeColor || 'bg-slate-700 text-slate-200'
                   }`}
@@ -143,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           );
         })}
-      </div>
+      </nav>
 
       <div className="p-4 border-t border-slate-800 text-center text-slate-400 text-[11px]">
         <p className="font-semibold text-slate-300">SafePos V2 Pro</p>
