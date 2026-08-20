@@ -254,10 +254,12 @@ export const POSView: React.FC<POSViewProps> = ({
             const inCart = cart.find((item) => item.product_id === product.id);
 
             return (
-              <div
+              <button
                 key={product.id}
+                type="button"
                 onClick={() => addToCart(product)}
-                className={`group cursor-pointer bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden ${
+                aria-label={`${product.name} - ${product.price.toFixed(2)} TL sepete ekle`}
+                className={`group cursor-pointer text-left bg-slate-900 hover:bg-slate-850 rounded-2xl p-3 border transition flex flex-col justify-between relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                   inCart ? 'border-emerald-500/80 ring-2 ring-emerald-500/30 bg-slate-900/90' : 'border-slate-800 hover:border-slate-700'
                 }`}
               >
@@ -296,7 +298,7 @@ export const POSView: React.FC<POSViewProps> = ({
                     <Plus className="w-4 h-4" />
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -412,14 +414,16 @@ export const POSView: React.FC<POSViewProps> = ({
                 <div className="flex items-center space-x-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
                   <button
                     onClick={() => updateQuantity(item.product_id, -1)}
-                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını azalt`}
+                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
                   <span className="w-5 text-center text-xs font-bold text-white">{item.quantity}</span>
                   <button
                     onClick={() => updateQuantity(item.product_id, 1)}
-                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center"
+                    aria-label={`${item.product_name} miktarını artır`}
+                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
