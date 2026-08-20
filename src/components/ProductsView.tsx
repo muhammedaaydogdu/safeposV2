@@ -78,13 +78,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Security check: ensure image URL uses http or https protocol to prevent XSS (e.g. javascript: URIs)
+    const trimmedUrl = imageUrl.trim();
+    if (trimmedUrl && !/^https?:\/\//i.test(trimmedUrl)) {
+      alert('Güvenlik Uyarısı: Görsel URL adresi yalnızca http:// veya https:// ile başlamalıdır.');
+      return;
+    }
     await onSaveProduct({
       id: editId || undefined,
       name,
       category,
       price: Number(price),
       vat_rate: Number(vatRate),
-      image_url: imageUrl,
+      image_url: trimmedUrl,
       active,
     });
     setShowModal(false);
