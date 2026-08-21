@@ -30,7 +30,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
 // Security Headers Middleware (Defense in Depth)
 app.use((req, res, next) => {
@@ -38,6 +38,11 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' ws: wss:;"
+  );
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
@@ -497,6 +502,12 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
+
+  // Global Error Handler Middleware (Fail Securely)
+  app.use((err: any, req: Request, res: Response, _next: any) => {
+    console.error('[SafePos Server Error]', err);
+    res.status(500).json({ error: 'Bir sunucu hatası oluştu.' });
+  });
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[SafePos V2] Sunucu port ${PORT} üzerinde çalışıyor.`);
