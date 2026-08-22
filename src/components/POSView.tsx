@@ -412,14 +412,18 @@ export const POSView: React.FC<POSViewProps> = ({
                 <div className="flex items-center space-x-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
                   <button
                     onClick={() => updateQuantity(item.product_id, -1)}
-                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+                    aria-label="Miktarı azalt"
+                    title="Miktarı azalt"
+                    className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
                   <span className="w-5 text-center text-xs font-bold text-white">{item.quantity}</span>
                   <button
                     onClick={() => updateQuantity(item.product_id, 1)}
-                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center"
+                    aria-label="Miktarı artır"
+                    title="Miktarı artır"
+                    className="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
