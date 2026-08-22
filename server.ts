@@ -29,6 +29,9 @@ import {
 const app = express();
 const PORT = 3000;
 
+// Hide technology stack details
+app.disable('x-powered-by');
+
 app.use(cors());
 app.use(express.json());
 
@@ -38,6 +41,11 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws: wss:;"
+  );
   next();
 });
 
