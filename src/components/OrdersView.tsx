@@ -26,17 +26,20 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [selectedStatus, setSelectedStatus] = useState<string>('Tümü');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const filteredOrders = orders.filter((o) => {
-    const matchStatus =
-      selectedStatus === 'Tümü' || o.status === selectedStatus;
-    const q = searchQuery.toLowerCase();
-    const matchSearch =
-      o.id.toString().includes(q) ||
-      (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
-      (o.customer_phone && o.customer_phone.includes(q));
+  // Memoize order filtering to avoid recalculating on unrelated renders (e.g. status updates or timers)
+  const filteredOrders = React.useMemo(() => {
+    return orders.filter((o) => {
+      const matchStatus =
+        selectedStatus === 'Tümü' || o.status === selectedStatus;
+      const q = searchQuery.toLowerCase();
+      const matchSearch =
+        o.id.toString().includes(q) ||
+        (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
+        (o.customer_phone && o.customer_phone.includes(q));
 
-    return matchStatus && matchSearch;
-  });
+      return matchStatus && matchSearch;
+    });
+  }, [orders, selectedStatus, searchQuery]);
 
   const getStatusBadge = (status: Order['status']) => {
     switch (status) {
