@@ -29,6 +29,8 @@ import {
 const app = express();
 const PORT = 3000;
 
+app.disable('x-powered-by');
+
 app.use(cors());
 app.use(express.json());
 
@@ -38,6 +40,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
