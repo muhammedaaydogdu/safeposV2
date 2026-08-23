@@ -56,7 +56,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <MessageSquare className="w-4 h-4 text-blue-400" />
             <span>Geri Bildirim Gönder</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <button onClick={onClose} aria-label="Kapat" className="text-slate-400 hover:text-white">
             <X className="w-5 h-5" />
           </button>
         </div>
