@@ -26,17 +26,39 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [selectedStatus, setSelectedStatus] = useState<string>('Tümü');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const filteredOrders = orders.filter((o) => {
-    const matchStatus =
-      selectedStatus === 'Tümü' || o.status === selectedStatus;
-    const q = searchQuery.toLowerCase();
-    const matchSearch =
-      o.id.toString().includes(q) ||
-      (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
-      (o.customer_phone && o.customer_phone.includes(q));
+  // Calculate status counts in a single O(N) pass to prevent N*M array filtering on every render
+  const statusCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {
+      Tümü: orders.length,
+      HAZIRLANIYOR: 0,
+      YOLDA: 0,
+      TAMAMLANDI: 0,
+      İPTAL: 0,
+    };
+    for (const o of orders) {
+      if (counts[o.status] !== undefined) {
+        counts[o.status]++;
+      }
+    }
+    return counts;
+  }, [orders]);
 
-    return matchStatus && matchSearch;
-  });
+  // Filter orders - Memoized to avoid unnecessary array processing and string operations on unrelated state changes
+  const filteredOrders = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return orders.filter((o) => {
+      const matchStatus =
+        selectedStatus === 'Tümü' || o.status === selectedStatus;
+      if (!matchStatus) return false;
+      if (!q) return true;
+
+      return (
+        o.id.toString().includes(q) ||
+        (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
+        (o.customer_phone && o.customer_phone.includes(q))
+      );
+    });
+  }, [orders, selectedStatus, searchQuery]);
 
   const getStatusBadge = (status: Order['status']) => {
     switch (status) {
@@ -112,8 +134,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            {st === 'Tümü' ? 'Tüm Siparişler' : st} (
-            {st === 'Tümü' ? orders.length : orders.filter((o) => o.status === st).length})
+            {st === 'Tümü' ? 'Tüm Siparişler' : st} ({statusCounts[st] ?? 0})
           </button>
         ))}
       </div>
