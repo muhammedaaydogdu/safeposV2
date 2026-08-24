@@ -17,13 +17,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 }) => {
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState(false);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPassword) return;
+    setErrorMsg('');
+    if (!newPassword || newPassword.trim().length < 6) {
+      setErrorMsg('Yeni şifre en az 6 karakter olmalıdır.');
+      return;
+    }
     onUpdatePassword(newPassword);
     setSuccessMsg(true);
     setTimeout(() => {
@@ -93,11 +98,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <input
                 type="password"
                 required
+                minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="w-full bg-slate-950 text-white p-2.5 rounded-xl border border-slate-800"
               />
             </div>
+
+            {errorMsg && (
+              <p className="text-rose-400 text-xs font-medium">{errorMsg}</p>
+            )}
 
             <div className="flex justify-end space-x-2 pt-2">
               <button type="button" onClick={onClose} className="px-4 py-2 text-slate-400">
