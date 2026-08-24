@@ -120,7 +120,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-150 ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-150 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ${
                 isActive
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 font-semibold'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
