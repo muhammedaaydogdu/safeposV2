@@ -118,6 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Call Logs Badge */}
           <button
             onClick={onOpenCallLogs}
+            aria-label="Arama kayıtları"
             className="relative p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition"
             title="Arama Kayıtları"
           >
@@ -133,6 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
+              aria-label="Kullanıcı menüsü"
               className="flex items-center space-x-2 p-1.5 hover:bg-slate-800 rounded-xl transition border border-slate-700/80 focus:outline-none"
             >
               <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow-inner">

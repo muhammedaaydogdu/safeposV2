@@ -163,6 +163,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
 
                 <button
                   onClick={() => handleOpenEdit(selectedCust)}
+                  aria-label="Müşteri bilgilerini düzenle"
                   className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 transition"
                   title="Müşteri Bilgilerini Düzenle"
                 >
