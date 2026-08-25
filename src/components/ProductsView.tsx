@@ -222,6 +222,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   <td className="p-3.5 text-right space-x-2">
                     <button
                       onClick={() => handleOpenEdit(p)}
+                      aria-label={`${p.name} ürününü düzenle`}
                       className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg"
                       title="Düzenle"
                     >
@@ -233,6 +234,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                           await onDeleteProduct(p.id);
                         }
                       }}
+                      aria-label={`${p.name} ürününü sil`}
                       className="p-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-lg"
                       title="Sil"
                     >
